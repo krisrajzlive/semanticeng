@@ -1,0 +1,244 @@
+openapi: 3.0.3
+info:
+  title: Product Search Microservice API
+  version: "1.0.0"
+  description: >
+    CRUD and search API for the product catalog. No authentication in this
+    version (see spec.md Assumptions).
+servers:
+  - url: /api
+paths:
+  /products:
+    post:
+      summary: Create a new product
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateRequest'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '409':
+          description: SKU already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    get:
+      summary: Search the product catalog
+      operationId: searchProducts
+      parameters:
+        - name: q
+          in: query
+          description: Free-text keyword matched against name, description, tags
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+            format: decimal
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+            format: decimal
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [name, price]
+            default: name
+        - name: sortDir
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paged search results (empty items array if no match)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedProductResult'
+        '400':
+          description: Invalid query (e.g., minPrice > maxPrice)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /products/{id}:
+    get:
+      summary: Get a product by id
+      operationId: getProductById
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    put:
+      summary: Update an existing product
+      operationId: updateProduct
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdateRequest'
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    delete:
+      summary: Delete a product
+      operationId: deleteProduct
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '204':
+          description: Product deleted
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /health:
+    get:
+      summary: Health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service (and MongoDB connectivity) healthy
+        '503':
+          description: Service unhealthy
+
+components:
+  parameters:
+    ProductId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    Product:
+      type: object
+      required: [id, name, description, category, price, sku, stockQuantity, tags, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        price: { type: number, format: decimal, minimum: 0 }
+        sku: { type: string }
+        stockQuantity: { type: integer, minimum: 0 }
+        tags: { type: array, items: { type: string } }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ProductCreateRequest:
+      type: object
+      required: [name, description, category, price, sku, stockQuantity]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        price: { type: number, format: decimal, minimum: 0 }
+        sku: { type: string }
+        stockQuantity: { type: integer, minimum: 0 }
+        tags: { type: array, items: { type: string } }
+    ProductUpdateRequest:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        price: { type: number, format: decimal, minimum: 0 }
+        stockQuantity: { type: integer, minimum: 0 }
+        tags: { type: array, items: { type: string } }
+    PagedProductResult:
+      type: object
+      required: [items, totalCount, page, pageSize]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        totalCount: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    ValidationError:
+      type: object
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          description: Every invalid/missing field, not just the first (FR-012).
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+    ProblemDetail:
+      type: object
+      properties:
+        title: { type: string }
+        detail: { type: string }

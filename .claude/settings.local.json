@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "Bash(dotnet add *)",
+      "Bash(powershell -Command \"Get-ChildItem -Recurse 'C:\\\\Users\\\\krisr\\\\.nuget\\\\packages\\\\microsoft.openapi\\\\2.7.5' -Filter *.dll | Select-Object -First 5 FullName\")",
+      "Bash(dotnet test *)",
+      "Bash(npm create *)",
+      "Bash(npm install *)",
+      "Bash(rm -f src/assets/react.svg src/assets/hero.png public/vite.svg)",
+      "Bash(ls public *)",
+      "Bash(npx tsc *)",
+      "Bash(npm test *)",
+      "Bash(docker run *)",
+      "Bash(docker stop *)",
+      "Bash(docker rm *)",
+      "Bash(docker compose *)",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS:%{http_code}\\\\n\" http://localhost:8080/health)",
+      "Bash(curl -s -D - http://localhost:5173/ -o /dev/null)",
+      "Bash(curl -s http://localhost:5173/)",
+      "PowerShell(Stop-Process -Id 19964 -Force)",
+      "PowerShell(Get-NetTCPConnection -LocalPort 5173 -ErrorAction SilentlyContinue)",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "PowerShell(docker compose -f \"D:\\\\workspace\\\\AccionLabs-Greenfield\\\\my-project\\\\docker-compose.yml\" ps 2>&1)",
+      "Bash(curl -s -w \"\\\\nHEALTH_STATUS:%{http_code}\\\\n\" http://localhost:8080/health)",
+      "Bash(curl -s -o /dev/null -w \"FRONTEND_STATUS:%{http_code}\\\\n\" http://localhost:5173/)",
+      "Bash(gh auth *)"
+    ]
+  }
+}

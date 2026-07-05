@@ -1,0 +1,6 @@
+@ProductSearch.Api_HostAddress = http://localhost:5023
+
+GET {{ProductSearch.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
