@@ -1,31 +1,27 @@
 <!--
 Sync Impact Report
 ==================
-Version change: N/A (template) → 1.0.0
-Rationale: Initial ratification of the constitution. MAJOR.MINOR.PATCH starts at
-1.0.0 since this is the first concrete version, not an amendment.
+Version change: 1.0.0 → 1.0.1
+Rationale: PATCH — wording cleanup only. Several principle rationales had
+picked up conversational framing from unrelated discussion (self-referential
+phrasing like "this project's namesake principle" / "this project is built
+to demonstrate", and an undefined borrowed term, "Agentic Validation", that
+appears nowhere else in this repo). Rewritten so each rationale justifies
+the rule on its own technical merits, readable by a developer with zero
+context beyond this repository. No principle was added, removed, or
+behaviorally changed.
 
-Modified principles: N/A (initial ratification, no prior named principles)
+Modified principles (wording only, no behavior change):
+- I. Domain-Driven Design
+- II. Test-Driven Development
+- III. Semantic Engineering (Spec-Driven Development)
+- V. Container-First
 
-Added sections:
-- Core Principles I-VII (Domain-Driven Design, Test-Driven Development,
-  Semantic Engineering, Clean/Layered Architecture, Container-First,
-  API-First Design, Observability)
-- Technology Stack Constraints
-- Development Workflow & Quality Gates
-- Governance
+Added sections: none
+Removed sections: none
 
-Removed sections: N/A
-
-Templates requiring updates:
-- .specify/templates/plan-template.md: ✅ compatible as-is (Constitution Check
-  section is generic, derives gates from this file at plan time)
-- .specify/templates/spec-template.md: ✅ compatible as-is (no hardcoded
-  principle names found)
-- .specify/templates/tasks-template.md: ✅ compatible as-is (no hardcoded
-  principle names found)
-- .specify/templates/commands/*.md: N/A (directory does not exist in this
-  project)
+Templates requiring updates: none (wording-only patch; no structure or
+principle content changed)
 
 Follow-up TODOs: none
 -->
@@ -45,8 +41,9 @@ no outward dependencies; Infrastructure depends on Domain via interfaces, never
 the reverse.
 
 **Rationale**: without this isolation, business rules leak into persistence code
-and become untestable without a live database, and vocabulary drift between
-spec and code is exactly the "semantic failure" this project exists to avoid.
+and become untestable without a live database. Vocabulary drift between the
+spec and the code is a direct, recurring source of misunderstanding during
+maintenance and onboarding, and this isolation is what prevents it.
 
 ### II. Test-Driven Development (NON-NEGOTIABLE)
 Tests MUST be written before the production code that satisfies them. The
@@ -56,9 +53,10 @@ tests, or with new production code that has no corresponding test. Any
 deliberate coverage gap MUST be justified explicitly in the PR description, not
 left unexplained.
 
-**Rationale**: TDD is the enforcement mechanism for correctness in the absence
-of a human catching regressions by eye; skipping it defeats the "Agentic
-Validation" guarantee this project is built to demonstrate.
+**Rationale**: this service has no dedicated QA phase before release, so
+automated tests written ahead of the code they verify are the only
+systematic check against regressions. Skipping test-first discipline removes
+that check entirely rather than merely weakening it.
 
 ### III. Semantic Engineering (Spec-Driven Development)
 Every feature MUST pass through `/speckit-specify` → `/speckit-plan` →
@@ -71,10 +69,10 @@ A shared glossary of domain terms (e.g., what "product", "search result", and
 "category" mean) MUST be maintained in the spec and referenced by code
 identifiers, not redefined ad hoc per module.
 
-**Rationale**: this is the project's namesake principle — meaning must be
-engineered deliberately, because an AI agent (or a developer) acting on an
-ambiguous instruction will not fail loudly, it will act confidently and
-incorrectly.
+**Rationale**: an ambiguous instruction does not fail loudly — an engineer or
+an AI agent acting on it will proceed confidently and produce the wrong
+result. Resolving ambiguity before implementation is cheaper than discovering
+it after code and tests already assume an incorrect interpretation.
 
 ### IV. Clean / Layered Architecture
 The backend MUST be organized into four layers with unidirectional
@@ -95,9 +93,9 @@ Docker, with no dependency on software installed directly on the host beyond
 Docker itself. Local development MUST be fully reproducible via a single
 `docker compose up`.
 
-**Rationale**: "works on my machine" is a semantic failure between developer
-intent and deployed behavior; containers make the runtime environment part of
-the versioned, shared contract instead of tribal knowledge.
+**Rationale**: "works on my machine" is a common source of environment-specific
+bugs; containers make the runtime environment part of the versioned, shared
+configuration instead of undocumented local setup.
 
 ### VI. API-First Design
 Every backend endpoint MUST be defined in an OpenAPI contract before its
@@ -167,4 +165,4 @@ under a "Complexity Tracking" note, mirroring the plan template's own gate.
 Use `CLAUDE.md` for day-to-day runtime development guidance that supplements,
 but never overrides, this constitution.
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-04 | **Last Amended**: 2026-07-04
+**Version**: 1.0.1 | **Ratified**: 2026-07-04 | **Last Amended**: 2026-07-05

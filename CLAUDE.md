@@ -4,7 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-This repository currently contains only the [GitHub Spec Kit](https://github.com/github/spec-kit) scaffold (`.specify/`, `.claude/skills/`) — no application source code has been written yet. The project constitution at [.specify/memory/constitution.md](.specify/memory/constitution.md) is still an unfilled template. Run `/speckit-constitution` before starting real feature work if the user wants principles enforced across specs.
+This repository has moved past the empty Spec Kit scaffold. Feature `001-product-search-service` — a Product Search microservice (React frontend, .NET 10 backend, MongoDB, DDD-layered, fully containerized) — has been built through Phases 1-8 of its implementation; see `specs/001-product-search-service/tasks.md` for the full task breakdown and `specs/001-product-search-service/spec.md`/`plan.md` for its requirements and design. Application source lives under `backend/`, `frontend/`, and `database/`, with `docker-compose.yml` at the repo root.
+
+The project constitution at [.specify/memory/constitution.md](.specify/memory/constitution.md) is **ratified (v1.0.1)**, not a template — it encodes non-negotiable principles (DDD, TDD, Semantic Engineering/spec-driven development, layered architecture, container-first, API-first, observability) that any change to this codebase is expected to comply with. Read it before making structural or architectural changes; amendments require a version bump and a Sync Impact Report per its own Governance section.
+
+This is now a **git repository** (`git init` has been run), currently on branch `001-product-search-service` with one commit. No `origin` remote has been added yet — the intended remote is `https://github.com/krisrajzlive/semanticeng`, pending the user fixing local `gh`/git auth before the first push.
 
 ## Spec-Driven Development workflow
 
@@ -26,7 +30,7 @@ Each command's full behavior is defined in `.claude/skills/speckit-*/SKILL.md` �
 ### Feature directory resolution
 
 - Feature specs live under `specs/<NNN>-<short-name>/` (sequential numbering per `.specify/init-options.json`'s `feature_numbering: "sequential"`).
-- The active feature directory is tracked in `.specify/feature.json` (`feature_directory` key), written by `/speckit-specify` and read by every downstream command — there is no reliance on git branch naming for this project (`"here": false`, and this directory is not currently a git repo).
+- The active feature directory is tracked in `.specify/feature.json` (`feature_directory` key), written by `/speckit-specify` and read by every downstream command. This tooling never relied on git branch naming for feature resolution — worth noting since the repo is now git-initialized (see Project state above), but `feature.json` remains the authoritative pointer regardless of the current branch.
 - `SPECIFY_FEATURE_DIRECTORY` env var, if set, overrides `.specify/feature.json`.
 
 ### Templates and extensibility
@@ -44,4 +48,4 @@ All helper scripts are PowerShell (`.specify/scripts/powershell/*.ps1`), matchin
 - `setup-tasks.ps1` — used by `/speckit-tasks`
 - `check-prerequisites.ps1` — validates required artifacts exist before a command proceeds
 
-Repo root is resolved by walking upward for a `.specify/` directory (`Find-SpecifyRoot`), not by git — this works even though the project isn't a git repo yet.
+Repo root is resolved by walking upward for a `.specify/` directory (`Find-SpecifyRoot`), not by git — this remains true now that the project is git-initialized too; Spec Kit's own resolution never depended on git in the first place.

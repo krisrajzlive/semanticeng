@@ -24,7 +24,9 @@
       "PowerShell(docker compose -f \"D:\\\\workspace\\\\AccionLabs-Greenfield\\\\my-project\\\\docker-compose.yml\" ps 2>&1)",
       "Bash(curl -s -w \"\\\\nHEALTH_STATUS:%{http_code}\\\\n\" http://localhost:8080/health)",
       "Bash(curl -s -o /dev/null -w \"FRONTEND_STATUS:%{http_code}\\\\n\" http://localhost:5173/)",
-      "Bash(gh auth *)"
+      "Bash(gh auth *)",
+      "mcp__claude-in-chrome__browser_batch",
+      "mcp__claude-in-chrome__computer"
     ]
   }
 }
