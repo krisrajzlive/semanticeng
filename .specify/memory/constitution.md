@@ -1,6 +1,30 @@
 <!--
 Sync Impact Report
 ==================
+Version change: 1.0.1 → 1.1.0
+Rationale: MINOR — added a new "Coding Standards" section. Codifies patterns
+already implemented in the 001-product-search-service feature (repository
+shape, command/query handler shape, DTO mapping, validation-collects-
+everything, domain exception hierarchy, TimeProvider for testability, test
+naming, integration-over-mocking for persistence behavior) as explicit,
+forward-looking standards for all future backend work, not just this
+feature. No existing principle was changed or removed.
+
+Added sections:
+- Coding Standards (new section, between Technology Stack Constraints and
+  Development Workflow & Quality Gates)
+
+Removed sections: none
+
+Templates requiring updates:
+- .specify/templates/plan-template.md: ✅ compatible as-is (Constitution
+  Check section derives gates generically from this file)
+- .specify/templates/spec-template.md: ✅ compatible as-is
+- .specify/templates/tasks-template.md: ✅ compatible as-is
+
+Follow-up TODOs: none
+
+---
 Version change: 1.0.0 → 1.0.1
 Rationale: PATCH — wording cleanup only. Several principle rationales had
 picked up conversational framing from unrelated discussion (self-referential
@@ -16,14 +40,6 @@ Modified principles (wording only, no behavior change):
 - II. Test-Driven Development
 - III. Semantic Engineering (Spec-Driven Development)
 - V. Container-First
-
-Added sections: none
-Removed sections: none
-
-Templates requiring updates: none (wording-only patch; no structure or
-principle content changed)
-
-Follow-up TODOs: none
 -->
 
 # Product Search Microservice Constitution
@@ -133,6 +149,57 @@ indistinguishable from one that is working; observability is what makes
   requires a constitution amendment, since it changes the Container-First and
   layering footprint of the project.
 
+## Coding Standards
+
+The Core Principles above establish *why* rules exist and are rarely amended;
+this section establishes *how* code is mechanically written day to day, and
+is expected to grow as new patterns are adopted. Where a rule here can be
+enforced by a linter/analyzer instead of a sentence, prefer the tool over the
+prose — analyzer configuration lives in `.editorconfig`/Roslyn analyzer
+settings (backend) and ESLint config (frontend), not in this document.
+
+- **Repository pattern**: every aggregate root has exactly one repository
+  interface, defined in Domain, named `I<Entity>Repository`. Methods are
+  named `<Verb>Async` (`GetByIdAsync`, `InsertAsync`, `UpdateAsync`,
+  `DeleteAsync`, `SearchAsync`, `<Field>ExistsAsync`) and return `Task`/
+  `Task<T>`. Implementations live in Infrastructure, named
+  `<Provider><Entity>Repository` (e.g. `MongoProductRepository`), and are the
+  only place a persistence-driver type may appear.
+- **Application layer shape**: each entity's use cases are organized as
+  `Commands/` and `Queries/` subfolders. Every command/query is a single
+  immutable record (its inputs only); every handler is a single class named
+  `<CommandOrQueryName>Handler` with one public `HandleAsync` method. No
+  shared "service" god-classes — one handler, one responsibility.
+- **DTO mapping**: API/Application boundary DTOs expose a static
+  `FromDomain(entity)` factory method rather than a mapping library
+  (AutoMapper, etc.) — the mapping is simple enough to be explicit code, and
+  explicit code is easier to review for accidental field leakage.
+- **Validation**: domain validation MUST collect every failing field into a
+  single exception before throwing — never fail fast on the first invalid
+  field (see Principle III). A single `ValidationFailure(Field, Message)`
+  record and one exception type carrying `IReadOnlyList<ValidationFailure>`
+  is the standard shape; do not introduce a second, competing validation
+  exception type.
+- **Domain exceptions**: one exception type per distinct failure category
+  (e.g. `DuplicateSkuException`, `ProductNotFoundException`), all inheriting
+  a common `DomainException` base. Mapping domain exceptions to HTTP
+  responses happens in exactly one place — a global exception-handling
+  middleware — never via scattered try/catch in controllers.
+- **Time as a dependency**: code that needs "now" MUST take `TimeProvider`
+  via constructor injection, never call `DateTime.UtcNow`/`DateTime.Now`
+  directly. This is what makes timestamp-producing code (e.g.
+  `CreatedAt`/`UpdatedAt`) deterministically testable.
+- **Test naming**: test classes are named `<ClassUnderTest>Tests`; test
+  methods are named `<MethodUnderTest>_<Scenario>_<ExpectedOutcome>` (e.g.
+  `Create_WithMultipleInvalidFields_ReportsAllOfThemTogether`). One behavior
+  per test; assert with FluentAssertions' `.Should()` chain, not raw
+  `Assert.*`.
+- **Integration over mocking for persistence behavior**: any test asserting
+  on actual query/aggregation/index behavior (search, filtering, uniqueness)
+  MUST run against a real instance of the datastore (e.g. via Testcontainers),
+  never a mock or in-memory fake of the driver — mocks cannot fail the way a
+  real query planner can.
+
 ## Development Workflow & Quality Gates
 
 - Feature work follows the Spec Kit pipeline in order: constitution (this
@@ -165,4 +232,4 @@ under a "Complexity Tracking" note, mirroring the plan template's own gate.
 Use `CLAUDE.md` for day-to-day runtime development guidance that supplements,
 but never overrides, this constitution.
 
-**Version**: 1.0.1 | **Ratified**: 2026-07-04 | **Last Amended**: 2026-07-05
+**Version**: 1.1.0 | **Ratified**: 2026-07-04 | **Last Amended**: 2026-07-05
