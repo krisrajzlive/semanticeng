@@ -15,6 +15,10 @@ A containerized product catalog microservice built via [GitHub Spec Kit](https:/
 - API contract: [specs/001-product-search-service/contracts/products-api.yaml](specs/001-product-search-service/contracts/products-api.yaml)
 - Validation scenarios: [specs/001-product-search-service/quickstart.md](specs/001-product-search-service/quickstart.md)
 
+## Claude Code artifacts
+
+On branch `demo/claude-artifacts-showcase`: [claude-artifacts-showcase/README.md](claude-artifacts-showcase/README.md) tours every Claude Code artifact type present in this repo — sub-agents, skills, hooks, nested rules, and document templates.
+
 ## Running locally (native)
 
 ```powershell

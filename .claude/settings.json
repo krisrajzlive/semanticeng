@@ -1,5 +1,28 @@
 {
   "env": {
     "MAX_THINKING_TOKENS": "4000"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -Command \"Add-Content -Path 'claude-artifacts-showcase/docs/hook-activity.log' -Value ('{0}  {1} touched a file' -f (Get-Date -Format o), $env:CLAUDE_TOOL_NAME)\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -Command \"Write-Host 'Claude Code session started — see claude-artifacts-showcase/README.md for a tour of this repo''s Claude artifacts.'\""
+          }
+        ]
+      }
+    ]
   }
 }
